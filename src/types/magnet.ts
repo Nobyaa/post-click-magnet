@@ -18,7 +18,10 @@ export type GAEventName =
   | 'mock_click_tapped'
   | 'chip_tapped'
   | 'flow_step_tapped'
-  | 'teardown_toggle';
+  | 'teardown_toggle'
+  | 'discovery_call_clicked'
+  | 'whatsapp_clicked'
+  | 'email_clicked';
 
 export interface GAEventParams {
   role?: RoleType | string;
@@ -27,5 +30,6 @@ export interface GAEventParams {
   chip?: string;
   step?: number;
   state?: string;
+  channel?: string;
   [key: string]: unknown;
 }

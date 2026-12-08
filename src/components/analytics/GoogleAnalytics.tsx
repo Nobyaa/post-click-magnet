@@ -1,10 +1,16 @@
 'use client';
 
+import { useEffect } from 'react';
 import Script from 'next/script';
 import { DESTINATIONS } from '@/config/destinations';
+import { captureUtmAttribution } from '@/lib/analytics';
 
 export function GoogleAnalytics() {
   const gaId = DESTINATIONS.gaMeasurementId;
+
+  useEffect(() => {
+    captureUtmAttribution();
+  }, []);
 
   if (!gaId) {
     return null;
@@ -27,6 +33,10 @@ export function GoogleAnalytics() {
             gtag('js', new Date());
             gtag('config', '${gaId}', {
               page_path: window.location.pathname,
+              anonymize_ip: true,
+              linker: {
+                domains: ['kalpriti.com', 'www.kalpriti.com', 'keus-poc-tau.vercel.app']
+              }
             });
           `,
         }}

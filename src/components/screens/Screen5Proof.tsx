@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { DESTINATIONS } from '@/config/destinations';
+import { appendUtmParams } from '@/lib/analytics';
 import { Glass } from '@/components/ui/Glass';
 import { Button } from '@/components/ui/Button';
 
@@ -11,6 +12,11 @@ interface Screen5ProofProps {
 }
 
 export function Screen5Proof({ onNext, onKeusClick }: Screen5ProofProps) {
+  const [keusHref, setKeusHref] = useState<string>(DESTINATIONS.keusPageUrl);
+
+  useEffect(() => {
+    setKeusHref(appendUtmParams(DESTINATIONS.keusPageUrl));
+  }, []);
   return (
     <div className="flex flex-col justify-between flex-1 py-4 sm:py-6">
       <div>
@@ -41,7 +47,7 @@ export function Screen5Proof({ onNext, onKeusClick }: Screen5ProofProps) {
         <Button
           variant="secondary"
           asLink
-          href={DESTINATIONS.keusPageUrl}
+          href={keusHref}
           target="_blank"
           rel="noopener noreferrer"
           onClick={onKeusClick}

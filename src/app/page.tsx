@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import { RoleType } from '@/types/magnet';
@@ -22,24 +22,38 @@ export default function LeadMagnetPage() {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [role, setRole] = useState<RoleType | null>(null);
 
-  // Initial event track
+  const startedRef = useRef(false);
+  const completedRef = useRef(false);
+  const teardownViewedRef = useRef(false);
+  const lastScreenRef = useRef<string>('');
+
+  // Initial event track (once per session)
   useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
     trackEvent('magnet_started');
   }, []);
 
-  // Track screen_viewed whenever currentStep changes
+  // Track screen_viewed whenever currentStep changes (deduplicated)
   useEffect(() => {
-    trackEvent('screen_viewed', {
-      screen_number: currentStep,
-      role: role || 'unselected',
-    });
-
-    if (currentStep === 6) {
-      trackEvent('teardown_viewed', { role: role || 'unselected' });
+    const resolvedRole = role || 'unselected';
+    const screenKey = `${currentStep}:${resolvedRole}`;
+    if (lastScreenRef.current !== screenKey) {
+      lastScreenRef.current = screenKey;
+      trackEvent('screen_viewed', {
+        screen_number: currentStep,
+        role: resolvedRole,
+      });
     }
 
-    if (currentStep === 7) {
-      trackEvent('magnet_completed', { role: role || 'unselected' });
+    if (currentStep === 6 && !teardownViewedRef.current) {
+      teardownViewedRef.current = true;
+      trackEvent('teardown_viewed', { role: resolvedRole });
+    }
+
+    if (currentStep === 7 && !completedRef.current) {
+      completedRef.current = true;
+      trackEvent('magnet_completed', { role: resolvedRole });
     }
   }, [currentStep, role]);
 
@@ -71,9 +85,40 @@ export default function LeadMagnetPage() {
   };
 
   const handleNextStepClick = (offerId: string) => {
+    const resolvedRole = role || 'unselected';
     trackEvent('next_step_clicked', {
-      role: role || 'unselected',
+      role: resolvedRole,
       offer: offerId,
+    });
+
+    if (offerId === 'founder_booking_call') {
+      trackEvent('discovery_call_clicked', {
+        role: resolvedRole,
+        location: 'the_click_gap_step7',
+      });
+    } else if (
+      offerId === 'marketing_send_campaign' ||
+      offerId === 'product_send_questions'
+    ) {
+      trackEvent('whatsapp_clicked', {
+        role: resolvedRole,
+        offer: offerId,
+        location: 'the_click_gap_step7',
+      });
+    }
+  };
+
+  const handleEmailFallbackClick = (offerId: string) => {
+    const resolvedRole = role || 'unselected';
+    trackEvent('next_step_clicked', {
+      role: resolvedRole,
+      offer: `${offerId}_email_fallback`,
+      channel: 'email_fallback',
+    });
+    trackEvent('email_clicked', {
+      role: resolvedRole,
+      offer: offerId,
+      location: 'the_click_gap_step7',
     });
   };
 
@@ -197,6 +242,7 @@ export default function LeadMagnetPage() {
               <Screen7NextStep
                 role={role || 'founder'}
                 onNextStepClick={handleNextStepClick}
+                onEmailFallbackClick={handleEmailFallbackClick}
               />
             )}
           </motion.div>

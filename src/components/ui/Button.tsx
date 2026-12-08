@@ -39,6 +39,7 @@ export function Button({
         href={href}
         target={target}
         rel={rel || (target === '_blank' ? 'noopener noreferrer' : undefined)}
+        onClick={props.onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}
         className={baseClasses}
       >
         {children}

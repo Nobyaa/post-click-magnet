@@ -9,9 +9,14 @@ import { Button } from '@/components/ui/Button';
 interface Screen7NextStepProps {
   role: RoleType;
   onNextStepClick: (offer: string) => void;
+  onEmailFallbackClick?: (offer: string) => void;
 }
 
-export function Screen7NextStep({ role, onNextStepClick }: Screen7NextStepProps) {
+export function Screen7NextStep({
+  role,
+  onNextStepClick,
+  onEmailFallbackClick,
+}: Screen7NextStepProps) {
   const contentConfig: Record<
     RoleType,
     {
@@ -96,6 +101,7 @@ export function Screen7NextStep({ role, onNextStepClick }: Screen7NextStepProps)
             <div className="text-center pt-1">
               <a
                 href={current.emailFallback}
+                onClick={() => onEmailFallbackClick?.(current.offerId)}
                 className="text-xs text-ink/60 hover:text-ink hover:underline inline-block py-1 min-h-[44px] flex items-center justify-center"
               >
                 Or reach out directly via email
